@@ -52,4 +52,4 @@ Default features include netlink configuration and candump parsing. Additional f
 
 ## License
 
-MIT. The [license](LICENSE) contains the original copyright and permission notice, and [NOTICE](NOTICE) records the source revision and independent maintenance.
+Licensed under the [MIT License](LICENSE).
