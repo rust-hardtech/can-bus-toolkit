@@ -2,8 +2,8 @@
 //! command line, similar to 'can-utils'.
 
 use anyhow::{Result, anyhow};
-use clap::{ArgAction, ArgMatches, Command, arg, value_parser};
 use can_bus_toolkit::{CanCtrlMode, CanInterface};
+use clap::{ArgAction, ArgMatches, Command, arg, value_parser};
 use std::process;
 
 // Make the app version the same as the package.
@@ -88,6 +88,45 @@ fn iface_cmd(_iface_name: &str, _opts: &ArgMatches) -> Result<()> {
     Err(anyhow!(
         "The 'netlink' feature is required to configure an interface."
     ))
+}
+
+#[cfg(feature = "dump")]
+fn capture_cmd(iface_name: &str, opts: &ArgMatches) -> Result<()> {
+    use can_bus_toolkit::{CanFdSocket, Socket, SocketOptions, dump::CanDumpRecord};
+    use std::{
+        io::{self, Write},
+        time::UNIX_EPOCH,
+    };
+
+    let socket = CanFdSocket::open(iface_name)
+        .map_err(|err| anyhow!("Failed to open CAN interface {iface_name}: {err}"))?;
+    socket.set_recv_timestamp(true)?;
+    let mut output = io::stdout().lock();
+    let mut remaining = opts.get_one::<u64>("count").copied();
+
+    while remaining != Some(0) {
+        let (frame, timestamp) = match socket.read_frame_with_timestamp() {
+            Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
+            result => result?,
+        };
+        let t_us = u64::try_from(timestamp.duration_since(UNIX_EPOCH)?.as_micros())?;
+        let record = CanDumpRecord {
+            t_us,
+            device: iface_name.to_owned(),
+            frame,
+            direction: None,
+        };
+        if let Err(err) = writeln!(output, "{record}").and_then(|()| output.flush()) {
+            if err.kind() == io::ErrorKind::BrokenPipe && remaining.is_none() {
+                return Ok(());
+            }
+            return Err(err.into());
+        }
+        if let Some(count) = &mut remaining {
+            *count -= 1;
+        }
+    }
+    Ok(())
 }
 
 // --------------------------------------------------------------------------
@@ -244,15 +283,26 @@ fn main() {
                 )
                 .subcommand(Command::new("delete").about("Delete the interface"))
                 .subcommand(Command::new("details").about("Get details about the interface")),
-        )
-        .get_matches();
+        );
+
+    #[cfg(feature = "dump")]
+    let opts = opts.subcommand(
+        Command::new("capture")
+            .about("Capture CAN traffic to stdout in candump log format")
+            .arg(
+                arg!(--count <N> "Stop after recording N frames")
+                    .value_parser(value_parser!(u64).range(1..)),
+            ),
+    );
+    let opts = opts.get_matches();
 
     let iface_name = opts.get_one::<String>("iface").unwrap();
 
-    let res = if let Some(sub_opts) = opts.subcommand_matches("iface") {
-        iface_cmd(iface_name, sub_opts)
-    } else {
-        Err(anyhow!("Need to specify a subcommand (-? for help)."))
+    let res = match opts.subcommand() {
+        Some(("iface", sub_opts)) => iface_cmd(iface_name, sub_opts),
+        #[cfg(feature = "dump")]
+        Some(("capture", sub_opts)) => capture_cmd(iface_name, sub_opts),
+        _ => Err(anyhow!("Need to specify a subcommand (-? for help).")),
     };
 
     if let Err(err) = res {

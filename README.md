@@ -42,6 +42,20 @@ Use a Linux-supported CAN adapter or controller and its network interface name, 
 
 The virtual interface covers kernel socket I/O and software handling of frames. Use a physical controller and bus to verify adapter support, hardware timestamps, timing, arbitration, termination and electrical error behavior.
 
+## Save CAN traffic to a log
+
+Capture three frames from an interface that is already up and save the output
+in candump log format.
+
+```sh
+cargo run --features utils --bin can-bus-toolkit -- vcan0 capture --count 3 > capture.log
+```
+
+Omit `--count` to capture until Ctrl+C. Each record includes the kernel's
+software receive timestamp and the interface name, and can be read with
+`dump::Reader`. Capture supports Classical CAN data frames, remote frames
+and CAN FD. With default features disabled, enable `utils,dump`.
+
 ## Verify changes
 
 - `cargo test` runs the default unit and integration suites.
