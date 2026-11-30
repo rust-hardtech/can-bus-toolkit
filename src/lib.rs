@@ -212,7 +212,9 @@ pub use frame::{
 pub mod dump;
 
 pub mod socket;
-pub use socket::{CanFdSocket, CanFilter, CanSocket, ShouldRetry, Socket, SocketOptions};
+pub use socket::{
+    CanFdSocket, CanFilter, CanReceiveMetadata, CanSocket, ShouldRetry, Socket, SocketOptions,
+};
 
 pub mod timestamp;
 // The `SOF_TIMESTAMPING_*` flags are deliberately not re-exported here: they

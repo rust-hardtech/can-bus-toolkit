@@ -113,6 +113,15 @@ fn raw_open_socket(addr: &CanAddr) -> IoResult<socket2::Socket> {
 
 // ===== Common 'Socket' trait =====
 
+/// Information delivered by the kernel with a received CAN frame.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct CanReceiveMetadata {
+    /// The source interface index, when the kernel provides a CAN socket address.
+    pub ifindex: Option<u32>,
+    /// Receive timestamps for the timestamp modes enabled on the socket.
+    pub timestamps: CanTimestamps,
+}
+
 /// Common trait for SocketCAN sockets.
 ///
 /// Note that a socket it created by opening it, and then closed by
@@ -255,6 +264,15 @@ pub trait Socket: AsRawFd {
     /// `SO_TIMESTAMPNS` and/or `SO_TIMESTAMPING` modes that were enabled on
     /// the socket before the call. Fields for disabled modes are `None`.
     fn read_frame_with_timestamps(&self) -> IoResult<(Self::FrameType, CanTimestamps)> {
+        Err(IoError::from_raw_os_error(libc::ENOSYS))
+    }
+
+    /// Read a frame together with its source interface and available timestamps.
+    ///
+    /// The interface index identifies the interface that received this frame,
+    /// including on a socket bound to all interfaces with [`Socket::open_iface`].
+    /// Timestamps are populated according to the enabled socket options.
+    fn read_frame_with_metadata(&self) -> IoResult<(Self::FrameType, CanReceiveMetadata)> {
         Err(IoError::from_raw_os_error(libc::ENOSYS))
     }
 
@@ -714,10 +732,10 @@ const CTRL_BUF_SIZE: usize = 256;
 #[repr(C, align(8))]
 struct CtrlBuf([u8; CTRL_BUF_SIZE]);
 
-/// Issues `recvmsg()` on `fd`, writing frame bytes into `frame_buf`, and
-/// parses any `SOL_SOCKET` timestamp control messages into a [`CanTimestamps`].
+/// Receives frame bytes, the source address and timestamp control messages
+/// with a single `recvmsg()` call.
 ///
-/// Returns `(bytes_received, timestamps)`. The returned byte count is the
+/// Returns `(bytes_received, metadata)`. The returned byte count is the
 /// *real* packet size on the wire (via `MSG_TRUNC`), even if it exceeds
 /// `frame_buf.len()`; callers should compare against `CAN_MTU`/`CANFD_MTU`
 /// before trusting the buffer contents. Timestamp fields are `None` when
@@ -725,7 +743,7 @@ struct CtrlBuf([u8; CTRL_BUF_SIZE]);
 ///
 /// Returns `InvalidData` if the kernel sets `MSG_CTRUNC`, indicating the
 /// ancillary buffer was too small to hold all delivered cmsgs.
-fn recvmsg_with_ctrl(fd: RawFd, frame_buf: &mut [u8]) -> IoResult<(usize, CanTimestamps)> {
+fn recvmsg_with_metadata(fd: RawFd, frame_buf: &mut [u8]) -> IoResult<(usize, CanReceiveMetadata)> {
     use crate::timestamp::{timespec_to_duration, timespec_to_system_time};
 
     let mut iov = libc::iovec {
@@ -734,7 +752,11 @@ fn recvmsg_with_ctrl(fd: RawFd, frame_buf: &mut [u8]) -> IoResult<(usize, CanTim
     };
 
     let mut ctrl = CtrlBuf([0u8; CTRL_BUF_SIZE]);
+    // SAFETY: a zeroed sockaddr_can is valid storage for the returned address.
+    let mut source: libc::sockaddr_can = unsafe { zeroed() };
     let mut msg: libc::msghdr = unsafe { zeroed() };
+    msg.msg_name = ptr::from_mut(&mut source).cast();
+    msg.msg_namelen = size_of::<libc::sockaddr_can>() as socklen_t;
     msg.msg_iov = &mut iov;
     msg.msg_iovlen = 1;
     msg.msg_control = ctrl.0.as_mut_ptr() as *mut libc::c_void;
@@ -754,6 +776,12 @@ fn recvmsg_with_ctrl(fd: RawFd, frame_buf: &mut [u8]) -> IoResult<(usize, CanTim
             "recvmsg ancillary control buffer overflowed (MSG_CTRUNC)",
         ));
     }
+
+    // CAN_RAW returns the address prefix through can_ifindex, without the protocol union.
+    let ifindex = (msg.msg_namelen as usize >= std::mem::offset_of!(libc::sockaddr_can, can_addr)
+        && source.can_family == AF_CAN as libc::sa_family_t
+        && source.can_ifindex > 0)
+        .then_some(source.can_ifindex as u32);
 
     // Minimum cmsg_len for the two payload types we accept. A shorter cmsg
     // means the payload is truncated; skip rather than reading past it.
@@ -793,7 +821,13 @@ fn recvmsg_with_ctrl(fd: RawFd, frame_buf: &mut [u8]) -> IoResult<(usize, CanTim
         cmsg = unsafe { libc::CMSG_NXTHDR(&msg, cmsg) };
     }
 
-    Ok((n as usize, ts))
+    Ok((
+        n as usize,
+        CanReceiveMetadata {
+            ifindex,
+            timestamps: ts,
+        },
+    ))
 }
 
 // ===== CanSocket =====
@@ -891,14 +925,19 @@ impl Socket for CanSocket {
     }
 
     fn read_frame_with_timestamps(&self) -> IoResult<(CanFrame, CanTimestamps)> {
+        let (frame, metadata) = self.read_frame_with_metadata()?;
+        Ok((frame, metadata.timestamps))
+    }
+
+    fn read_frame_with_metadata(&self) -> IoResult<(CanFrame, CanReceiveMetadata)> {
         let mut frame = can_frame_default();
         // SAFETY: `frame` is fully zero-initialised by `can_frame_default`.
         let buf = unsafe { as_bytes_mut(&mut frame) };
-        let (n, ts) = recvmsg_with_ctrl(self.as_raw_fd(), buf)?;
+        let (n, metadata) = recvmsg_with_metadata(self.as_raw_fd(), buf)?;
         if n != CAN_MTU {
             return Err(IoError::from(IoErrorKind::InvalidData));
         }
-        Ok((CanFrame::from(frame), ts))
+        Ok((CanFrame::from(frame), metadata))
     }
 }
 
@@ -1158,12 +1197,17 @@ impl Socket for CanFdSocket {
     }
 
     fn read_frame_with_timestamps(&self) -> IoResult<(CanAnyFrame, CanTimestamps)> {
+        let (frame, metadata) = self.read_frame_with_metadata()?;
+        Ok((frame, metadata.timestamps))
+    }
+
+    fn read_frame_with_metadata(&self) -> IoResult<(CanAnyFrame, CanReceiveMetadata)> {
         let mut fdframe = canfd_frame_default();
         // SAFETY: `fdframe` is fully zero-initialised by `canfd_frame_default`.
         let buf = unsafe { as_bytes_mut(&mut fdframe) };
-        let (n, ts) = recvmsg_with_ctrl(self.as_raw_fd(), buf)?;
+        let (n, metadata) = recvmsg_with_metadata(self.as_raw_fd(), buf)?;
         let any_frame = Self::convert_raw_frame(n, fdframe)?;
-        Ok((any_frame, ts))
+        Ok((any_frame, metadata))
     }
 }
 
