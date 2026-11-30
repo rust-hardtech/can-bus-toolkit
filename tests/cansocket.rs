@@ -526,6 +526,50 @@ fn vcan_read_frame_with_timestamps_populates_sw() {
     assert!(ts.hw.is_none(), "vcan should not report a hw timestamp");
 }
 
+#[test]
+#[cfg(feature = "vcan_tests")]
+#[serial]
+fn vcan_receive_metadata_includes_source_interface() {
+    use can_bus_toolkit::{CanAddr, CanAnyFrame, CanFdFrame, CanFdSocket, id::FdFlags};
+
+    let ifindex = CanAddr::from_iface(VCAN).unwrap().ifindex();
+    let sender = CanFdSocket::open(VCAN).unwrap();
+    let classic_receiver = CanSocket::open(VCAN).unwrap();
+    let fd_receiver = CanFdSocket::open(VCAN).unwrap();
+    let timeout = time::Duration::from_secs(1);
+    classic_receiver.set_read_timeout(timeout).unwrap();
+    fd_receiver.set_read_timeout(timeout).unwrap();
+    fd_receiver.set_recv_timestamp(true).unwrap();
+
+    let id = StandardId::new(0x123).unwrap();
+    let classic = CanFrame::new(id, &[0xa1]).unwrap();
+    sender.write_frame(&classic).unwrap();
+
+    let (frame, metadata) = classic_receiver.read_frame_with_metadata().unwrap();
+    assert_eq!(frame.data(), classic.data());
+    assert_eq!(metadata.ifindex, Some(ifindex));
+    assert!(metadata.timestamps.socket.is_none());
+    assert!(metadata.timestamps.sw.is_none());
+    assert!(metadata.timestamps.hw.is_none());
+
+    let (frame, metadata) = fd_receiver.read_frame_with_metadata().unwrap();
+    assert!(matches!(frame, CanAnyFrame::Normal(_)));
+    assert_eq!(frame.data(), classic.data());
+    assert_eq!(metadata.ifindex, Some(ifindex));
+    assert!(metadata.timestamps.socket.is_some());
+
+    let payload = [0x52; 12];
+    let fd = CanFdFrame::with_flags(id, &payload, FdFlags::BRS).unwrap();
+    sender.write_frame(&fd).unwrap();
+    let (CanAnyFrame::Fd(frame), metadata) = fd_receiver.read_frame_with_metadata().unwrap() else {
+        panic!("expected CAN FD frame");
+    };
+    assert_eq!(frame.data(), &payload);
+    assert!(frame.flags().contains(FdFlags::BRS));
+    assert_eq!(metadata.ifindex, Some(ifindex));
+    assert!(metadata.timestamps.socket.is_some());
+}
+
 /*
 #[test]
 #[cfg(feature = "vcan_tests")]

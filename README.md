@@ -36,6 +36,10 @@ cargo run --example fd_send -- vcan0
 
 The receiver should show a frame with identifier `0x100` and a 12-byte payload. Use Ctrl+C to stop listening. To receive Classical CAN with timestamps, use `cargo run --example can_recvts -- vcan0`.
 
+When listening on all interfaces with `Socket::open_iface(0)`, use
+`Socket::read_frame_with_metadata()` to get the source interface index and
+available timestamps alongside each frame.
+
 ## Connect to a physical CAN bus
 
 Use a Linux-supported CAN adapter or controller and its network interface name, often `can0`. Match the bus's nominal bitrate, wiring and termination. For FD traffic, the controller and other participating nodes must support the bus's CAN FD configuration, including the data bitrate when bitrate switching is used. The [Classical CAN setup script](scripts/can.sh) and [CAN FD setup script](scripts/canfd.sh) take the interface and bitrate settings as arguments. Read the configured link state with `ip -details link show can0` before opening it.
