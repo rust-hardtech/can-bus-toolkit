@@ -16,14 +16,14 @@ use std::env;
 
 // --------------------------------------------------------------------------
 
-/// Renders the identifier, length and data bytes common to every frame type.
+/// Renders the identifier, frame length and any payload bytes.
 fn frame_info<F: Frame>(frame: &F) -> String {
     let id = frame.raw_id();
     let data = frame
         .data()
         .iter()
         .fold(String::new(), |s, b| format!("{s} {b:02X}"));
-    format!("{id:08X}  [{}]{data}", frame.data().len())
+    format!("{id:08X}  [{}]{data}", frame.len())
 }
 
 /// Renders a received frame for display, tagged by kind.
@@ -63,5 +63,33 @@ fn main() -> std::io::Result<()> {
     loop {
         let frame = sock.read_frame()?;
         println!("{}", frame_str(&frame));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use can_bus_toolkit::{CanFdFrame, CanRemoteFrame, EmbeddedFrame, StandardId};
+
+    #[test]
+    fn remote_frame_displays_requested_length() {
+        let id = StandardId::new(0x123).unwrap();
+        for length in [0, 4] {
+            let frame = CanRemoteFrame::new_remote(id, length).unwrap();
+            assert_eq!(
+                frame_str(&CanAnyFrame::Remote(frame)),
+                format!("RTR    00000123  [{length}]")
+            );
+        }
+    }
+
+    #[test]
+    fn fd_frame_displays_payload_length_in_bytes() {
+        let id = StandardId::new(0x125).unwrap();
+        let frame = CanFdFrame::new(id, &[0xA5; 12]).unwrap();
+        assert_eq!(
+            frame_str(&CanAnyFrame::Fd(frame)),
+            "FD --  00000125  [12] A5 A5 A5 A5 A5 A5 A5 A5 A5 A5 A5 A5"
+        );
     }
 }
