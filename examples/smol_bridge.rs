@@ -1,8 +1,4 @@
-// socketcan/examples/smol_bridge.rs
-//
-// Example application for using smol with socketcan-rs.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Example application for using smol through the Linux SocketCAN interface.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -14,7 +10,7 @@
 //! This sends CAN data frames received on one interface to another.
 //!
 
-use socketcan::{CanFrame, Error, Result, smol::CanSocket};
+use can_bus_toolkit::{CanFrame, Error, Result, smol::CanSocket};
 
 fn main() -> Result<()> {
     smol::block_on(async {

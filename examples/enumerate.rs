@@ -1,8 +1,4 @@
-// socketcan/examples/enumerate.rs
-//
 // Example application for listing available SocketCAN interfaces
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -21,7 +17,7 @@
 //! A `vcan` reports almost nothing, which is not an error since it has no
 //! controller behind it.
 
-use socketcan::{CanCtrlMode, CanInterface, available_interfaces, nl::InterfaceDetails};
+use can_bus_toolkit::{CanCtrlMode, CanInterface, available_interfaces, nl::InterfaceDetails};
 
 /// The control modes, with the names the kernel and `ip` use for them.
 const CTRL_MODES: [(CanCtrlMode, &str); 9] = [

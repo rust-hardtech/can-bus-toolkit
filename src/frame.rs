@@ -1,8 +1,4 @@
-// socketcan/src/frame.rs
-//
 // Implements frames for CANbus 2.0 and FD for SocketCAN on Linux.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>

@@ -1,9 +1,5 @@
-// socketcan/src/socket/smol.rs
-//
 // Implements sockets for CANbus 2.0 and FD for SocketCAN on Linux for the
 // `smol` async runtime.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>

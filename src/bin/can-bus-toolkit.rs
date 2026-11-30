@@ -1,11 +1,9 @@
-// socketcan-rs/src/bin/can.rs
-
 //! Simple CLI tool to run basic CAN bus functionality from the Linux
 //! command line, similar to 'can-utils'.
 
 use anyhow::{Result, anyhow};
 use clap::{ArgAction, ArgMatches, Command, arg, value_parser};
-use socketcan::{CanCtrlMode, CanInterface};
+use can_bus_toolkit::{CanCtrlMode, CanInterface};
 use std::process;
 
 // Make the app version the same as the package.
@@ -95,8 +93,7 @@ fn iface_cmd(_iface_name: &str, _opts: &ArgMatches) -> Result<()> {
 // --------------------------------------------------------------------------
 
 fn main() {
-    let opts = Command::new("can")
-        .author("Frank Pagliughi")
+    let opts = Command::new(env!("CARGO_BIN_NAME"))
         .version(VERSION)
         .about("Command line tool to interact with the CAN bus on Linux")
         .disable_help_flag(true)

@@ -1,14 +1,7 @@
-// socketcan/examples/echo.rs
-//
-// This file is part of the Rust 'socketcan-rs' library.
-//
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
 // This file may not be copied, modified, or distributed except according
 // to those terms.
-//
-// @author Natesh Narain <nnaraindev@gmail.com>
-// @date Jul 05 2022
 //
 //! Listen on a CAN interface and echo any CAN 2.0 data frames back to
 //! the bus.
@@ -25,7 +18,7 @@
 
 use anyhow::Context;
 use embedded_can::{Frame as EmbeddedFrame, blocking::Can};
-use socketcan::{CanFrame, CanSocket, Frame, Socket};
+use can_bus_toolkit::{CanFrame, CanSocket, Frame, Socket};
 use std::{
     env,
     sync::atomic::{AtomicBool, Ordering},

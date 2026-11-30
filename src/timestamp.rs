@@ -1,8 +1,4 @@
-// socketcan/src/timestamp.rs
-//
 // Timestamp types and helpers for SocketCAN sockets.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>

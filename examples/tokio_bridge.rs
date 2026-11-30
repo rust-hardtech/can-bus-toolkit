@@ -1,8 +1,4 @@
-// socketcan/examples/tokio_bridge.rs
-//
-// Example application for using Tokio with socketcan-rs.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Example application for using Tokio through the Linux SocketCAN interface.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -15,7 +11,7 @@
 //!
 
 use futures_util::StreamExt;
-use socketcan::{CanFrame, Result, tokio::CanSocket};
+use can_bus_toolkit::{CanFrame, Result, tokio::CanSocket};
 
 #[tokio::main]
 async fn main() -> Result<()> {

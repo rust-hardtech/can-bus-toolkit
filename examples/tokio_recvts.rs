@@ -1,10 +1,6 @@
-// socketcan/examples/tokio_recvts.rs
-//
 // Example: receive CAN frames asynchronously (tokio) and print their
 // timestamps. Error frames are accepted too, and reported as decoded errors
 // rather than as raw bytes. Tokio mirror of `examples/can_recvts.rs`.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -14,7 +10,7 @@
 // Usage:
 //   tokio_recvts [interface]     (default interface: can0)
 
-use socketcan::{
+use can_bus_toolkit::{
     CanFrame, Frame, SocketOptions,
     id::ERR_MASK_ALL,
     timestamp::{

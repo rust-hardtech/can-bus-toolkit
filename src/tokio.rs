@@ -1,7 +1,4 @@
-//! # tokio-socketcan
-//!
-//! Connective plumbing between the socketcan crate and the tokio
-//! asynchronous I/O system.
+//! Asynchronous SocketCAN sockets for the Tokio runtime.
 //!
 //! # Usage
 //!
@@ -11,7 +8,7 @@
 //!
 //! ```no_run
 //! use futures_util::stream::StreamExt;
-//! use socketcan::{Error, tokio::CanSocket};
+//! use can_bus_toolkit::{Error, tokio::CanSocket};
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Error> {

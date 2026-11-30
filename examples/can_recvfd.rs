@@ -1,11 +1,7 @@
-// socketcan/examples/can_recvfd.rs
-//
 // Example: receive frames on a CAN FD socket and print them. A single
 // `CanFdSocket` delivers classic CAN 2.0 frames, CAN FD frames, and error
 // frames alike, so this one loop handles all three. No timestamps are
 // requested; see `can_recvts` for the timestamped variant.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -15,7 +11,7 @@
 // Usage:
 //   can_recvfd [interface]     (default interface: can0)
 
-use socketcan::{CanAnyFrame, CanFdSocket, Frame, Socket, SocketOptions, id::ERR_MASK_ALL};
+use can_bus_toolkit::{CanAnyFrame, CanFdSocket, Frame, Socket, SocketOptions, id::ERR_MASK_ALL};
 use std::env;
 
 // --------------------------------------------------------------------------

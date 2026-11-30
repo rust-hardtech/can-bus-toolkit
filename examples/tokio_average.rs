@@ -1,8 +1,4 @@
-// socketcan/examples/tokio_average.rs
-//
-// Example application for using Tokio with socketcan-rs.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Example application for using Tokio through the Linux SocketCAN interface.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -22,7 +18,7 @@
 //!
 
 use futures_util::StreamExt;
-use socketcan::{
+use can_bus_toolkit::{
     CanFilter, CanFrame, EmbeddedFrame, Error, Frame, Result, SocketOptions, StandardId,
     tokio::CanSocket,
 };

@@ -1,9 +1,5 @@
-// socketcan/examples/can_recvts.rs
-//
 // Example: receive CAN frames and print their timestamps. Error frames are
 // accepted too, and reported as decoded errors rather than as raw bytes.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -13,7 +9,7 @@
 // Usage:
 //   can_recvts [interface]     (default interface: can0)
 
-use socketcan::{
+use can_bus_toolkit::{
     CanFrame, CanSocket, Frame, Socket, SocketOptions,
     id::ERR_MASK_ALL,
     timestamp::{
