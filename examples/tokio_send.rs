@@ -1,8 +1,4 @@
-// socketcan/examples/tokio_send.rs
-//
-// Example application for using Tokio with socketcan-rs.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Example application for using Tokio through the Linux SocketCAN interface.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -17,7 +13,7 @@
 
 use embedded_can::{Frame, StandardId};
 use futures_timer::Delay;
-use socketcan::{CanFrame, Result, tokio::CanSocket};
+use can_bus_toolkit::{CanFrame, Result, tokio::CanSocket};
 use std::{env, time::Duration};
 
 #[tokio::main]

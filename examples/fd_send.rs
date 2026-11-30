@@ -1,8 +1,4 @@
-// socketcan/examples/fd_send.rs
-//
 // Example: send a single CAN FD frame on the given interface.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -15,7 +11,7 @@
 //! Opens a `CanFdSocket` and writes one CAN FD data frame to the bus.
 
 use embedded_can::{Frame, StandardId};
-use socketcan::{CanFdFrame, CanFdSocket, Result, Socket};
+use can_bus_toolkit::{CanFdFrame, CanFdSocket, Result, Socket};
 use std::env;
 
 fn main() -> Result<()> {

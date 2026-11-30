@@ -1,15 +1,11 @@
-// socketcan/src/lib.rs
-//
-// The main lib file for the Rust SocketCAN library.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Public API for CAN Bus Toolkit.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
 // This file may not be copied, modified, or distributed except according
 // to those terms.
 
-//! SocketCAN support.
+//! CAN Bus Toolkit provides Linux SocketCAN access for Classical CAN and CAN FD.
 //!
 //! The Linux kernel supports using CAN-devices through a network-like API
 //! (see <https://www.kernel.org/doc/Documentation/networking/can.txt>). This
@@ -34,7 +30,7 @@
 //! 64 bytes and added the ability to increase the the bitrate for the data bit
 //! in the frame.
 //!
-//! The Linux socketcan subsystem makes the CAN bus available as a regular
+//! The Linux SocketCAN subsystem makes the CAN bus available as a regular
 //! networking device. Opening a network interface allows an application to
 //! receive all CAN messages from the bus and/or to filter for specific messages
 //! based on the CAN ID field. A device can be opened multiple times, every
@@ -99,7 +95,7 @@
 //!
 //! ```no_run
 //! use socket2::{Domain, Protocol, Socket, Type};
-//! use socketcan::{
+//! use can_bus_toolkit::{
 //!     CanAddr,
 //!     addr::{AF_CAN, J1939_NO_ADDR, J1939_NO_NAME, J1939_NO_PGN},
 //!     socket::CAN_J1939,

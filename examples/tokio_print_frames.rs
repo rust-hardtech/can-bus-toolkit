@@ -1,8 +1,4 @@
-// socketcan/examples/tokio_print_frames.rs
-//
-// Example application for using Tokio with socketcan-rs.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Example application for using Tokio through the Linux SocketCAN interface.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -17,7 +13,7 @@
 //!
 
 use futures_util::StreamExt;
-use socketcan::{CanErrorFrame, CanFrame, SocketOptions, id::ERR_MASK_ALL, tokio::CanSocket};
+use can_bus_toolkit::{CanErrorFrame, CanFrame, SocketOptions, id::ERR_MASK_ALL, tokio::CanSocket};
 use std::env;
 
 // --------------------------------------------------------------------------

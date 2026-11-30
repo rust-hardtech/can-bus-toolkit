@@ -1,8 +1,4 @@
-// socketcan/tests/serde.rs
-//
 // Integration tests for the optional `serde` feature.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -19,7 +15,7 @@
 
 #![cfg(feature = "serde")]
 
-use socketcan::{
+use can_bus_toolkit::{
     CanAnyFrame, CanDataFrame, CanError, CanErrorFrame, CanFdFrame, CanFilter, CanFrame, CanId,
     CanTimestamps, EmbeddedFrame, Error, ErrorCause, StandardId,
     errors::{
@@ -119,7 +115,7 @@ fn fd_frame_flags_are_named() {
 /// (the frame types carry a `CanId` instead), so it needs its own coverage.
 #[test]
 fn id_flags_serialize_by_name() {
-    use socketcan::id::IdFlags;
+    use can_bus_toolkit::id::IdFlags;
     check_json(&(IdFlags::EFF | IdFlags::RTR), r#""EFF | RTR""#);
     check_json(&IdFlags::empty(), r#""""#);
     assert!(serde_json::from_str::<IdFlags>(r#""NOPE""#).is_err());
@@ -339,7 +335,7 @@ fn unnameable_io_kind_becomes_other() {
 #[cfg(feature = "dump")]
 #[test]
 fn parser_variant_round_trips() {
-    use socketcan::dump::ParseError;
+    use can_bus_toolkit::dump::ParseError;
 
     let err = Error::Parser(ParseError::InvalidTimestamp);
     let json = serde_json::to_string(&err).unwrap();
@@ -370,7 +366,7 @@ fn parser_variant_round_trips() {
 #[cfg(feature = "netlink")]
 #[test]
 fn nl_variant_round_trips() {
-    use socketcan::NlError;
+    use can_bus_toolkit::NlError;
 
     let err = Error::Nl(NlError::Netlink { errno: libc::EPERM });
     let json = serde_json::to_string(&err).unwrap();
@@ -433,7 +429,7 @@ fn timestamps_round_trip() {
 #[cfg(feature = "dump")]
 #[test]
 fn dump_record_round_trips() {
-    use socketcan::dump::{CanDumpRecord, Direction};
+    use can_bus_toolkit::dump::{CanDumpRecord, Direction};
 
     let frame = CanDataFrame::new(StandardId::new(0x123).unwrap(), &[0xDE, 0xAD]).unwrap();
     let rec = CanDumpRecord {
@@ -472,7 +468,7 @@ fn dump_record_round_trips() {
 #[cfg(feature = "dump")]
 #[test]
 fn parse_error_round_trips() {
-    use socketcan::dump::ParseError;
+    use can_bus_toolkit::dump::ParseError;
 
     let e = ParseError::InvalidCanFrame;
     let json = serde_json::to_string(&e).unwrap();
@@ -510,7 +506,7 @@ fn parse_error_round_trips() {
 #[cfg(feature = "netlink")]
 #[test]
 fn interface_params_round_trip() {
-    use socketcan::nl::{CanBitTiming, CanCtrlModes, InterfaceCanParams};
+    use can_bus_toolkit::nl::{CanBitTiming, CanCtrlModes, InterfaceCanParams};
 
     let params = InterfaceCanParams {
         bit_timing: Some(CanBitTiming {

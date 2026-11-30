@@ -1,8 +1,4 @@
-// socketcan/src/nl/mod.rs
-//
 // Netlink access to the SocketCAN interfaces.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -12,7 +8,7 @@
 //! CAN Netlink access
 //!
 //! The netlink module contains the netlink-based management capabilities of
-//! the socketcan crate.
+//! this crate.
 //!
 //! For SocketCAN, netlink is the primary way for a user-space application to
 //! query or set the parameters of a CAN interface, such as the bitrate, the
@@ -574,8 +570,8 @@ impl CanCtrlModes {
     /// # Examples
     ///
     /// ```
-    /// use socketcan::nl::CanCtrlModes;
-    /// use socketcan::CanCtrlMode;
+    /// use can_bus_toolkit::nl::CanCtrlModes;
+    /// use can_bus_toolkit::CanCtrlMode;
     ///
     /// let modes = CanCtrlModes::new(0x20, 0x20); // This is bit 5 (CanCtrlMode::Fd)
     /// assert_eq!(modes.has_mode(CanCtrlMode::Fd), true);
@@ -957,8 +953,8 @@ impl CanInterface {
     /// knows:
     ///
     /// ```no_run
-    /// # use socketcan::CanInterface;
-    /// # fn main() -> socketcan::Result<()> {
+    /// # use can_bus_toolkit::CanInterface;
+    /// # fn main() -> can_bus_toolkit::Result<()> {
     /// let iface = CanInterface::open("can0")?;
     ///
     /// // The same thing `bit_rate()` reports, read the long way.
@@ -1402,8 +1398,8 @@ impl CanInterface {
     /// Test a single mode with [`CanCtrlMode::mask()`]:
     ///
     /// ```no_run
-    /// # use socketcan::{CanInterface, CanCtrlMode};
-    /// # fn main() -> socketcan::Result<()> {
+    /// # use can_bus_toolkit::{CanInterface, CanCtrlMode};
+    /// # fn main() -> can_bus_toolkit::Result<()> {
     /// let iface = CanInterface::open("can0")?;
     /// if let Some(supported) = iface.supported_ctrlmodes()? {
     ///     let fd = supported & CanCtrlMode::Fd.mask() != 0;

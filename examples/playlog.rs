@@ -1,14 +1,7 @@
-// socketcan/examples/replay_log.rs
-//
-// This file is part of the Rust 'socketcan-rs' library.
-//
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
 // This file may not be copied, modified, or distributed except according
 // to those terms.
-//
-// @author Frank Pagliughi <fpagliughi@mindspring.com>
-// @date Dec 28, 2024
 //
 //! Reads a `candump` log file and sends the frames out to the CANbus.
 //!
@@ -22,7 +15,7 @@
 
 use anyhow::{Context, Result};
 use clap::{ArgAction, Command, arg};
-use socketcan::{CanAnyFrame, CanFdSocket, Socket, dump::Reader};
+use can_bus_toolkit::{CanAnyFrame, CanFdSocket, Socket, dump::Reader};
 use std::{
     process, thread,
     time::{Duration, Instant},

@@ -1,8 +1,4 @@
-// socketcan/tests/cansocket.rs
-//
 // Integration tests for CAN sockets.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -10,7 +6,7 @@
 // to those terms.
 
 #[cfg(feature = "vcan_tests")]
-use socketcan::{
+use can_bus_toolkit::{
     CanErrorFrame, CanFrame, CanSocket, EmbeddedFrame, ErrorCause, ShouldRetry, Socket,
     SocketOptions, StandardId,
     errors::{
@@ -73,7 +69,7 @@ fn vcan_set_error_mask() {
 #[serial]
 fn vcan_other_protocols_bind_with_our_addr() {
     use socket2::{Domain, Protocol, Socket as Sock2, Type};
-    use socketcan::{
+    use can_bus_toolkit::{
         CanAddr,
         addr::{AF_CAN, J1939_NO_ADDR, J1939_NO_NAME, J1939_NO_PGN},
         socket::{CAN_ISOTP, CAN_J1939},
@@ -108,17 +104,17 @@ fn vcan_other_protocols_bind_with_our_addr() {
 
 /// The raw-bytes escape hatch reads attributes the crate does not wrap.
 ///
-/// Uses only `socketcan` and `libc` — no `neli` — which is the property that
+/// Uses only `can_bus_toolkit` and `libc` — no `neli` — which is the property that
 /// motivated taking bytes rather than a generic decoded through `neli`'s
 /// traits. Needs real hardware, since a `vcan` reports no CAN attributes at
-/// all; set `SOCKETCAN_FD_IFACE` as for the test above.
+/// all; set `CAN_BUS_TOOLKIT_FD_IFACE` as for the test above.
 #[test]
 #[cfg(feature = "netlink")]
 fn hw_can_param_bytes() {
-    use socketcan::CanInterface;
+    use can_bus_toolkit::CanInterface;
 
-    let Ok(name) = std::env::var("SOCKETCAN_FD_IFACE") else {
-        eprintln!("skipped: set SOCKETCAN_FD_IFACE to an FD-capable interface");
+    let Ok(name) = std::env::var("CAN_BUS_TOOLKIT_FD_IFACE") else {
+        eprintln!("skipped: set CAN_BUS_TOOLKIT_FD_IFACE to an FD-capable interface");
         return;
     };
 
@@ -152,19 +148,19 @@ fn hw_can_param_bytes() {
 ///
 /// `IFLA_CAN_CTRLMODE_EXT` needs hardware: a `vcan` sends no CAN link
 /// information at all, so nothing in the rest of the suite exercises the
-/// nested-attribute path. Point `SOCKETCAN_FD_IFACE` at an FD-capable
+/// nested-attribute path. Point `CAN_BUS_TOOLKIT_FD_IFACE` at an FD-capable
 /// interface to run it — the interface may be down, and needs no bus:
 ///
 /// ```text
-/// SOCKETCAN_FD_IFACE=can0 cargo test --features netlink -- --nocapture
+/// CAN_BUS_TOOLKIT_FD_IFACE=can0 cargo test --features netlink -- --nocapture
 /// ```
 #[test]
 #[cfg(feature = "netlink")]
 fn hw_supported_ctrlmodes() {
-    use socketcan::{CanCtrlMode, CanInterface};
+    use can_bus_toolkit::{CanCtrlMode, CanInterface};
 
-    let Ok(name) = std::env::var("SOCKETCAN_FD_IFACE") else {
-        eprintln!("skipped: set SOCKETCAN_FD_IFACE to an FD-capable interface");
+    let Ok(name) = std::env::var("CAN_BUS_TOOLKIT_FD_IFACE") else {
+        eprintln!("skipped: set CAN_BUS_TOOLKIT_FD_IFACE to an FD-capable interface");
         return;
     };
 
@@ -258,7 +254,9 @@ fn vcan_option_getters_mirror_setters() {
 #[cfg(feature = "vcan_tests")]
 #[serial]
 fn vcan_socket_option_setters_agree() {
-    use socketcan::socket::{CAN_RAW_ERR_FILTER, CAN_RAW_FILTER, CAN_RAW_LOOPBACK, SOL_CAN_RAW};
+    use can_bus_toolkit::socket::{
+        CAN_RAW_ERR_FILTER, CAN_RAW_FILTER, CAN_RAW_LOOPBACK, SOL_CAN_RAW,
+    };
 
     let sock = CanSocket::open(VCAN).unwrap();
 
@@ -315,7 +313,7 @@ fn vcan_socket_option_setters_agree() {
 #[cfg(feature = "vcan_tests")]
 #[serial]
 fn vcan_socket_option_round_trip() {
-    use socketcan::socket::{CAN_RAW_LOOPBACK, CAN_RAW_RECV_OWN_MSGS, SOL_CAN_RAW};
+    use can_bus_toolkit::socket::{CAN_RAW_LOOPBACK, CAN_RAW_RECV_OWN_MSGS, SOL_CAN_RAW};
 
     let sock = CanSocket::open(VCAN).unwrap();
 
@@ -337,7 +335,7 @@ fn vcan_socket_option_round_trip() {
     sock.set_error_mask(ERR_MASK_ALL).unwrap();
     let mut buf = [0u8; 4];
     let n = sock
-        .get_socket_option_bytes(SOL_CAN_RAW, socketcan::socket::CAN_RAW_ERR_FILTER, &mut buf)
+        .get_socket_option_bytes(SOL_CAN_RAW, can_bus_toolkit::socket::CAN_RAW_ERR_FILTER, &mut buf)
         .unwrap();
     assert_eq!(n, 4);
     assert_eq!(u32::from_ne_bytes(buf), ERR_MASK_ALL);

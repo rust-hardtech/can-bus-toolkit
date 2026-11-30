@@ -1,8 +1,4 @@
-// socketcan/tests/cansocket-smol.rs
-//
 // Integration tests for CAN sockets on the smol runtime.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
@@ -21,9 +17,9 @@
 use serial_test::serial;
 
 #[cfg(feature = "vcan_tests")]
-use socketcan::{
-    CanAnyFrame, CanFdFrame, EmbeddedFrame, Id, SocketOptions, StandardId, addr::CanAddr,
-    id::FdFlags, smol::CanFdSocket as AsyncCanFdSocket, smol::CanSocket as AsyncCanSocket,
+use can_bus_toolkit::{
+    CanAnyFrame, CanFdFrame, CanFrame, EmbeddedFrame, Id, SocketOptions, StandardId,
+    addr::CanAddr, id::FdFlags, smol::CanFdSocket as AsyncCanFdSocket, smol::CanSocket as AsyncCanSocket,
 };
 
 // The virtual CAN interface to use for tests.
@@ -39,7 +35,7 @@ fn async_can_simple() {
         let reader = AsyncCanSocket::open(VCAN).unwrap();
 
         let frame =
-            socketcan::CanFrame::new(Id::from(StandardId::new(0x14).unwrap()), &[1, 3, 3, 7])
+            CanFrame::new(Id::from(StandardId::new(0x14).unwrap()), &[1, 3, 3, 7])
                 .unwrap();
 
         let (write_result, read_result) =
@@ -87,7 +83,7 @@ fn async_read_frame_with_timestamp() {
         reader.set_recv_timestamp(true).unwrap();
 
         let frame =
-            socketcan::CanFrame::new(Id::from(StandardId::new(0x77).unwrap()), &[7, 7, 7]).unwrap();
+            CanFrame::new(Id::from(StandardId::new(0x77).unwrap()), &[7, 7, 7]).unwrap();
         let sent_at = std::time::SystemTime::now();
 
         let (write_result, read_result) = futures::join!(
@@ -126,7 +122,7 @@ fn async_try_read_and_try_write() {
         assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
 
         let frame =
-            socketcan::CanFrame::new(Id::from(StandardId::new(0x1).unwrap()), &[0]).unwrap();
+            CanFrame::new(Id::from(StandardId::new(0x1).unwrap()), &[0]).unwrap();
         socket1.try_write_frame(&frame).unwrap();
         smol::Timer::after(std::time::Duration::from_millis(100)).await;
 
@@ -177,9 +173,9 @@ fn async_stream_and_sink() {
 
         // Sink: push two frames in.
         let f1 =
-            socketcan::CanFrame::new(Id::from(StandardId::new(0x111).unwrap()), &[1, 2]).unwrap();
+            CanFrame::new(Id::from(StandardId::new(0x111).unwrap()), &[1, 2]).unwrap();
         let f2 =
-            socketcan::CanFrame::new(Id::from(StandardId::new(0x222).unwrap()), &[3, 4]).unwrap();
+            CanFrame::new(Id::from(StandardId::new(0x222).unwrap()), &[3, 4]).unwrap();
         sock.send(f1).await.unwrap();
         sock.send(f2).await.unwrap();
 
@@ -211,7 +207,7 @@ fn async_open_if_and_open_addr() {
         by_if.set_loopback(true).unwrap();
         by_if.set_recv_own_msgs(true).unwrap();
         let frame =
-            socketcan::CanFrame::new(Id::from(StandardId::new(0x55).unwrap()), &[0x5A]).unwrap();
+            CanFrame::new(Id::from(StandardId::new(0x55).unwrap()), &[0x5A]).unwrap();
         by_if.write_frame(&frame).await.unwrap();
         let rx = by_if.read_frame().await.unwrap();
         assert_eq!(rx.data(), frame.data());

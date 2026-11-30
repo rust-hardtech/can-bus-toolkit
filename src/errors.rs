@@ -1,8 +1,4 @@
-// socketcan/src/errors.rs
-//
-// Implements errors for Rust SocketCAN library on Linux.
-//
-// This file is part of the Rust 'socketcan-rs' library.
+// Decodes SocketCAN errors reported by the Linux kernel.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>

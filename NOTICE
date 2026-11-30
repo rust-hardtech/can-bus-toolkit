@@ -1,8 +1,16 @@
-Rust SocketCAN
+CAN Bus Toolkit
 
 Source project: socketcan-rs/socketcan-rs
+Original package authors: Marc Brinkmann and Frank Pagliughi.
+Original example credits (as recorded in the source snapshot):
+- examples/blocking.rs, examples/echo.rs, examples/nonblocking.rs:
+  Natesh Narain <nnaraindev@gmail.com>, July 5, 2022.
+- examples/echo_fd.rs: Frank Pagliughi <fpagliughi@mindspring.com> and
+  Natesh Narain <nnaraindev@gmail.com>, July 5, 2022.
+- examples/playlog.rs: Frank Pagliughi <fpagliughi@mindspring.com>,
+  December 28, 2024.
 Source repository: https://github.com/socketcan-rs/socketcan-rs
 Source revision: cfa0d101a8c2fbaed1d5d1e7e11eb6fbdcfc30bd
 License: MIT. See LICENSE for the original copyright and permission notice.
 
-This source snapshot is maintained independently in rust-hardtech/socketcan-rs.
+This source snapshot is maintained independently in rust-hardtech/can-bus-toolkit.

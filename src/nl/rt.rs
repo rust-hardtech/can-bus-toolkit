@@ -1,8 +1,4 @@
-// socketcan/src/nl/rt.rs
-//
 // Low-level Netlink SocketCAN data structs, constants, and bindings.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>

@@ -1,6 +1,6 @@
 # CAN Dump Log Line Format
 
-This is an AI-generated reference for the text log format emitted by [candump](https://manpages.debian.org/testing/can-utils/candump.1.en.html), as parsed by the `socketcan::dump` module (`src/dump.rs`).
+This is an AI-generated reference for the text log format emitted by [candump](https://manpages.debian.org/testing/can-utils/candump.1.en.html), as parsed by the `can_bus_toolkit::dump` module (`src/dump.rs`).
 
 ## Scope and Source of Truth
 

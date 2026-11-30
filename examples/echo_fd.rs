@@ -1,15 +1,7 @@
-// socketcan/examples/echo_fd.rs
-//
-// This file is part of the Rust 'socketcan-rs' library.
-//
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
 // This file may not be copied, modified, or distributed except according
 // to those terms.
-//
-// @author Frank Pagliughi <fpagliughi@mindspring.com>
-// @author Natesh Narain <nnaraindev@gmail.com>
-// @date Jul 05 2022
 //
 //! Listen on a CAN FD interface and echo any FD frames back to the bus.
 //!
@@ -25,7 +17,7 @@
 
 use anyhow::Context;
 use embedded_can::Frame as EmbeddedFrame;
-use socketcan::{CanAnyFrame, CanFdFrame, CanFdSocket, Frame, Socket};
+use can_bus_toolkit::{CanAnyFrame, CanFdFrame, CanFdSocket, Frame, Socket};
 use std::{
     env,
     sync::atomic::{AtomicBool, Ordering},

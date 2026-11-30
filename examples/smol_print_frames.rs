@@ -1,7 +1,3 @@
-// socketcan/examples/smol_print_frames.rs
-//
-// This file is part of the Rust 'socketcan-rs' library.
-//
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
 // This file may not be copied, modified, or distributed except according
@@ -14,7 +10,7 @@
 //! decoded error frames.
 //!
 
-use socketcan::{
+use can_bus_toolkit::{
     CanErrorFrame, CanFrame, Error, Result, SocketOptions, id::ERR_MASK_ALL, smol::CanSocket,
 };
 use std::env;

@@ -1,8 +1,4 @@
-// socketcan/src/enumerate.rs
-//
 // Implements support for enumerating available SocketCAN network interfaces.
-//
-// This file is part of the Rust 'socketcan-rs' library.
 //
 // Licensed under the MIT license:
 //   <LICENSE or http://opensource.org/licenses/MIT>
