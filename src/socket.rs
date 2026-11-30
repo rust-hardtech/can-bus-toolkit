@@ -11,7 +11,7 @@ use crate::{
     CanAddr, CanAnyFrame, CanFdFrame, CanFrame, CanRawFrame, Error, IoError, IoErrorKind, IoResult,
     Result, as_bytes, as_bytes_mut,
     frame::{AsPtr, can_frame_default, canfd_frame_default},
-    id::CAN_ERR_MASK,
+    id::{CAN_EFF_FLAG, CAN_EFF_MASK, CAN_ERR_MASK, CAN_RTR_FLAG, CAN_SFF_MASK, id_to_canid_t},
     timestamp::CanTimestamps,
 };
 pub use embedded_can::{
@@ -1378,6 +1378,30 @@ impl CanFilter {
     /// Construct a new inverted CAN filter.
     pub fn new_inverted(id: canid_t, mask: canid_t) -> Self {
         Self::new(id | libc::CAN_INV_FILTER, mask)
+    }
+
+    /// Match data frames with exactly this standard or extended identifier.
+    ///
+    /// This includes both Classical CAN and CAN FD data frames when installed
+    /// on a [`CanFdSocket`]. Use [`SocketOptions::set_filters`] to apply it.
+    pub fn exact_data(id: impl Into<Id>) -> Self {
+        Self::exact_frame(id.into(), 0)
+    }
+
+    /// Match Classical CAN remote frames with exactly this standard or extended identifier.
+    pub fn exact_remote(id: impl Into<Id>) -> Self {
+        Self::exact_frame(id.into(), CAN_RTR_FLAG)
+    }
+
+    fn exact_frame(id: Id, flags: canid_t) -> Self {
+        let id_mask = match id {
+            Id::Standard(_) => CAN_SFF_MASK,
+            Id::Extended(_) => CAN_EFF_MASK,
+        };
+        Self::new(
+            id_to_canid_t(id) | flags,
+            id_mask | CAN_EFF_FLAG | CAN_RTR_FLAG,
+        )
     }
 }
 
