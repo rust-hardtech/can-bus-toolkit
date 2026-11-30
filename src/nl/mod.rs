@@ -194,6 +194,8 @@ pub type CanClock = rt::can_clock;
 /// CAN bus error counters
 pub type CanBerrCounter = rt::can_berr_counter;
 
+pub use rt::LinkStats;
+
 /// The details of the interface which can be obtained with the
 /// `CanInterface::details()` function.
 #[allow(missing_copy_implementations)]
@@ -927,6 +929,22 @@ impl CanInterface {
         }
     }
 
+    /// Read the interface's 64-bit link counters in one netlink query.
+    ///
+    /// Returns `None` when the kernel does not report `IFLA_STATS64`.
+    pub fn link_stats(&self) -> Result<Option<LinkStats>> {
+        let message = self.query_details()?.ok_or(NlError::NoAck)?;
+        let Some(link) = message.get_payload() else {
+            return Ok(None);
+        };
+        for attr in link.rtattrs().iter() {
+            if *attr.rta_type() == Ifla::Stats64 {
+                return Ok(Some(attr.get_payload_as()?));
+            }
+        }
+        Ok(None)
+    }
+
     /// Set the MTU of this interface.
     ///
     /// PRIVILEGED: This requires root privilege.
@@ -1431,6 +1449,29 @@ impl CanInterface {
 mod unit_tests {
     use super::*;
 
+    #[test]
+    fn link_stats_keeps_64_bit_counters_and_accepts_trailing_fields() {
+        let wide = u64::from(u32::MAX) + 5;
+        let bytes: Vec<_> = [wide, 2, wide + 1, 4, 5, 6, 7, 8, 9]
+            .into_iter()
+            .flat_map(u64::to_ne_bytes)
+            .collect();
+        let stats = LinkStats::from_bytes(&mut io::Cursor::new(&bytes)).unwrap();
+        assert_eq!(
+            stats,
+            LinkStats {
+                rx_packets: wide,
+                tx_packets: 2,
+                rx_bytes: wide + 1,
+                tx_bytes: 4,
+                rx_errors: 5,
+                tx_errors: 6,
+                rx_dropped: 7,
+                tx_dropped: 8,
+            }
+        );
+    }
+
     /// Each protocol-level condition neli reports keeps its own variant, and
     /// only the message-level failures fall back to text. The crate-level
     /// conversion into [`crate::Error`] is tested separately, in `errors`.
@@ -1491,8 +1532,9 @@ mod unit_tests {
     fn query_on_a_missing_interface_reports_enodev() {
         let iface = CanInterface::open_iface(999_999);
 
-        let results: [(&str, Result<()>); 4] = [
+        let results: [(&str, Result<()>); 5] = [
             ("details", iface.details().map(|_| ())),
+            ("link_stats", iface.link_stats().map(|_| ())),
             ("can_params", iface.can_params().map(|_| ())),
             ("bit_timing", iface.bit_timing().map(|_| ())),
             ("state", iface.state().map(|_| ())),

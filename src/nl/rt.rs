@@ -159,6 +159,28 @@ pub struct can_device_stats {
     pub restarts: u32,         // CAN controller re-starts
 }
 
+/// Cumulative network-device counters for a CAN interface.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, FromBytes)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub struct LinkStats {
+    /// Frames received successfully.
+    pub rx_packets: u64,
+    /// Frames transmitted successfully.
+    pub tx_packets: u64,
+    /// Bytes received, as counted by the driver.
+    pub rx_bytes: u64,
+    /// Bytes transmitted, as counted by the driver.
+    pub tx_bytes: u64,
+    /// Receive errors recorded by the driver.
+    pub rx_errors: u64,
+    /// Transmit errors recorded by the driver.
+    pub tx_errors: u64,
+    /// Receive drops recorded by the network device.
+    pub rx_dropped: u64,
+    /// Transmit drops recorded by the network device.
+    pub tx_dropped: u64,
+}
+
 /// CAN netlink interface
 ///
 /// The attributes nested inside `IFLA_CAN_CTRLMODE_EXT`.
