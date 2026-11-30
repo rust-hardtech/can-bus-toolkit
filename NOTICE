@@ -1,0 +1,8 @@
+Rust SocketCAN
+
+Source project: socketcan-rs/socketcan-rs
+Source repository: https://github.com/socketcan-rs/socketcan-rs
+Source revision: cfa0d101a8c2fbaed1d5d1e7e11eb6fbdcfc30bd
+License: MIT. See LICENSE for the original copyright and permission notice.
+
+This source snapshot is maintained independently in rust-hardtech/socketcan-rs.
