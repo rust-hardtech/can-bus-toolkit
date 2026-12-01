@@ -16,6 +16,10 @@ Each line is three space-separated fields, plus an optional fourth when the log 
 (<sec>.<usec>) <iface> <frame> [<direction>]
 ```
 
+When capturing multiple interfaces, `candump` can pad shorter interface names
+with leading spaces. The reader accepts runs of ASCII whitespace between fields.
+Formatted records use a single space between fields.
+
 Example lines:
 
 ```text
@@ -29,7 +33,8 @@ Example lines:
 ## Grammar (ABNF-style)
 
 ```abnf
-record     = "(" sec "." usec ")" SP iface SP frame [ SP direction ]
+record     = "(" sec "." usec ")" sep iface sep frame [ sep direction ]
+sep        = 1*(SP / HTAB)
 
 sec        = 1*DIGIT              ; whole seconds since the epoch
 usec       = 6DIGIT               ; microseconds, always exactly 6 digits

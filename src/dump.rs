@@ -12,8 +12,9 @@
 //!
 //! Can be parsed by a [`Reader`] object. The API is inspired by the
 //! [csv](https://crates.io/crates/csv) crate. [`CanDumpRecord`] implements
-//! `Display`, emitting the same format, so records read from a log
-//! round-trip back to identical text.
+//! `Display`, emitting the same format with one space between fields.
+//! The reader accepts runs of ASCII whitespace, including the padding
+//! candump adds to align interface names in multi-interface logs.
 //!
 //! Example:
 //!
@@ -37,7 +38,8 @@
 //! crate repository.
 //!
 //! ```text
-//! record    = "(" sec "." usec ")" SP iface SP frame [ SP direction ]
+//! record    = "(" sec "." usec ")" sep iface sep frame [ sep direction ]
+//! sep       = 1*(SP / HTAB)
 //! usec      = 6DIGIT           ; exactly six digits
 //! frame     = can_id ( classical / canfd )
 //! can_id    = 3HEXDIG          ; SFF — standard 11-bit identifier
@@ -375,10 +377,10 @@ impl<R: BufRead> Reader<R> {
         }
 
         let line = self.buf[..nread].trim();
-        let mut field_iter = line.split(' ');
+        let mut field_iter = line.split_ascii_whitespace();
 
         // parse timestamp field
-        let ts = field_iter.next().ok_or(ParseError::UnexpectedEndOfLine)?;
+        let ts = field_iter.next().ok_or(ParseError::InvalidTimestamp)?;
 
         if ts.len() < 3 || !ts.starts_with('(') || !ts.ends_with(')') {
             return Err(ParseError::InvalidTimestamp);
@@ -705,6 +707,23 @@ mod test {
 
         assert_eq!(rec.direction, None);
         assert_eq!(rec.to_string(), line);
+    }
+
+    #[test]
+    fn test_aligned_interface_names() {
+        // candump -L -x right-aligns the shorter name in multi-interface logs.
+        let input = "(1796142603.134407)      vc0 123#A1 T\n\
+                     (1796142603.135287) vcanlong 456#B2C3 T\n";
+        let mut reader = Reader::from_reader(input.as_bytes());
+
+        for canonical in [
+            "(1796142603.134407) vc0 123#A1 T",
+            "(1796142603.135287) vcanlong 456#B2C3 T",
+        ] {
+            let record = reader.next_record().unwrap().unwrap();
+            assert_eq!(record.to_string(), canonical);
+        }
+        assert!(reader.next_record().unwrap().is_none());
     }
 
     /// A fourth field that is not a direction is an error rather than a
