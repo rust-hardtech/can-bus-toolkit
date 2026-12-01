@@ -91,16 +91,64 @@ fn iface_cmd(_iface_name: &str, _opts: &ArgMatches) -> Result<()> {
 }
 
 #[cfg(feature = "dump")]
+fn parse_capture_id(value: &str) -> std::result::Result<can_bus_toolkit::CanId, String> {
+    use can_bus_toolkit::CanId;
+
+    let id = if value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        match value.len() {
+            3 => u16::from_str_radix(value, 16)
+                .ok()
+                .and_then(CanId::standard),
+            8 => u32::from_str_radix(value, 16)
+                .ok()
+                .and_then(CanId::extended),
+            _ => None,
+        }
+    } else {
+        None
+    };
+
+    id.ok_or_else(|| "expected a hex CAN ID from 000 to 7FF or 00000000 to 1FFFFFFF".to_owned())
+}
+
+#[cfg(feature = "dump")]
 fn capture_cmd(iface_name: &str, opts: &ArgMatches) -> Result<()> {
-    use can_bus_toolkit::{CanFdSocket, Socket, SocketOptions, dump::CanDumpRecord};
+    use can_bus_toolkit::{
+        CanAddr, CanFdSocket, CanFilter, CanId, CanSocket, Socket, SocketOptions,
+        dump::CanDumpRecord,
+    };
     use std::{
         io::{self, Write},
+        os::fd::OwnedFd,
         time::UNIX_EPOCH,
     };
 
-    let socket = CanFdSocket::open(iface_name)
+    let mut filters = Vec::new();
+    if let Some(ids) = opts.get_many::<CanId>("data-id") {
+        filters.extend(ids.copied().map(CanFilter::exact_data));
+    }
+    if let Some(ids) = opts.get_many::<CanId>("remote-id") {
+        filters.extend(ids.copied().map(CanFilter::exact_remote));
+    }
+
+    let address = CanAddr::from_iface(iface_name)
         .map_err(|err| anyhow!("Failed to open CAN interface {iface_name}: {err}"))?;
+    let raw_socket = socket2::Socket::new_raw(
+        socket2::Domain::from(libc::AF_CAN),
+        socket2::Type::RAW,
+        Some(socket2::Protocol::from(libc::CAN_RAW)),
+    )?;
+    let socket = CanFdSocket::try_from(CanSocket::from(OwnedFd::from(raw_socket)))?;
+    if !filters.is_empty() {
+        socket.set_filters(&filters)?;
+    }
+    // Configure the socket before bind so every queued frame matches the
+    // requested filters and carries a receive timestamp.
     socket.set_recv_timestamp(true)?;
+    socket
+        .as_raw_socket()
+        .bind(&address.into())
+        .map_err(|err| anyhow!("Failed to open CAN interface {iface_name}: {err}"))?;
     let mut output = io::stdout().lock();
     let mut remaining = opts.get_one::<u64>("count").copied();
 
@@ -292,6 +340,16 @@ fn main() {
             .arg(
                 arg!(--count <N> "Stop after recording N frames")
                     .value_parser(value_parser!(u64).range(1..)),
+            )
+            .arg(
+                arg!(--"data-id" <HEX> "Include Classical CAN and CAN FD data by hex ID")
+                    .action(ArgAction::Append)
+                    .value_parser(parse_capture_id),
+            )
+            .arg(
+                arg!(--"remote-id" <HEX> "Include Classical CAN remote requests by hex ID")
+                    .action(ArgAction::Append)
+                    .value_parser(parse_capture_id),
             ),
     );
     let opts = opts.get_matches();
@@ -308,5 +366,31 @@ fn main() {
     if let Err(err) = res {
         eprintln!("{}", err);
         process::exit(1);
+    }
+}
+
+#[cfg(all(test, feature = "dump"))]
+mod tests {
+    use super::parse_capture_id;
+    use can_bus_toolkit::CanId;
+
+    #[test]
+    fn capture_ids_preserve_identifier_width() {
+        for (value, expected) in [
+            ("000", CanId::standard(0)),
+            ("123", CanId::standard(0x123)),
+            ("7ff", CanId::standard(0x7ff)),
+            ("00000123", CanId::extended(0x123)),
+            ("1FFFFFFF", CanId::extended(0x1fff_ffff)),
+        ] {
+            assert_eq!(parse_capture_id(value).ok(), expected, "{value}");
+        }
+    }
+
+    #[test]
+    fn capture_ids_reject_wrong_width_or_range() {
+        for value in ["12", "0001", "800", "20000000", "0x1", "+12", "12z"] {
+            assert!(parse_capture_id(value).is_err(), "{value}");
+        }
     }
 }
