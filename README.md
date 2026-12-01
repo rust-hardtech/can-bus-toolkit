@@ -60,6 +60,17 @@ software receive timestamp and the interface name, and can be read with
 `dump::Reader`. Capture supports Classical CAN data frames, remote frames
 and CAN FD. With default features disabled, enable `utils,dump`.
 
+Use `--data-id` for Classical CAN or CAN FD data and `--remote-id` for
+Classical CAN remote requests. Use three hex digits for standard IDs and
+eight for extended IDs. Repeat or combine the options to capture frames
+matching any of the selected IDs and frame types. `--count` counts recorded
+frames.
+
+```sh
+cargo run --features utils --bin can-bus-toolkit -- vcan0 capture \
+  --data-id 123 --remote-id 00000123 --count 3
+```
+
 ## Verify changes
 
 - `cargo test` runs the default unit and integration suites.
